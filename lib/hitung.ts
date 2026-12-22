@@ -1,4 +1,4 @@
-import type { Bobot, Data, HasilUjian, Kuis, Pertemuan, Praktikum, Presensi, Sesi, Shift, Soal, StatusHadir, Tugas, Ujian } from "./jenis";
+import type { Berkas, Bobot, Data, HasilUjian, Kuis, Pertemuan, Praktikum, Presensi, Sesi, Shift, Soal, StatusHadir, Tugas, Ujian } from "./jenis";
 import { bacaTenggat, wib } from "./waktu";
 
 /** Perhitungan di berkas ini sama dengan layanan *_sync_service.dart di ITLG Mobile. */
@@ -29,6 +29,9 @@ export const tanggalPertemuan = (m: Pertemuan) => m.date_label.split(" • ")[0]
 export const judulTugas = (c: Praktikum, m: Pertemuan) => m.tugas_title || (m.meeting_number === 4 ? c.tugas_title : "");
 export const tenggatTugas = (c: Praktikum, m: Pertemuan) => m.tugas_deadline || (m.meeting_number === 4 ? c.tugas_deadline : "");
 export const judulKuis = (c: Praktikum, m: Pertemuan) => m.kuis_title || (m.meeting_number === 4 ? c.pre_test_title : "");
+
+/** Lampiran modul; data lama hanya menyimpan nama berkasnya. */
+export const berkasMateri = (m: Pertemuan): Berkas[] => (m.lampiran_json?.modul?.length ? m.lampiran_json.modul : m.materi_file ? [{ name: m.materi_file, meta: `Berkas materi pertemuan ${m.meeting_number}` }] : []);
 
 export const terkumpul = (t: Tugas) => t.status === "submitted" || t.status === "graded";
 export const tugasMilik = (d: Data, id: string, n: number, nim: string) =>
