@@ -66,7 +66,7 @@ export function Tab<T extends string | number>({ pilihan, nilai, ubah }: { pilih
   return (
     <div className="flex flex-wrap gap-2">
       {pilihan.map(([v, t]) => (
-        <button key={v} type="button" aria-pressed={v === nilai} onClick={() => ubah(v)} className={cx("h-9 rounded-lg px-3.5 text-[13px] font-semibold", v === nilai ? "bg-utama text-white shadow-utama" : "border border-garis bg-white text-teks shadow-tombol hover:bg-lunak")}>
+        <button key={v} type="button" aria-pressed={v === nilai} onClick={() => ubah(v)} className={cx("h-9 rounded-lg px-3 text-[12.5px] font-semibold", v === nilai ? "bg-utama text-white shadow-utama" : "border border-garis bg-white text-teks shadow-tombol hover:bg-lunak")}>
           {t}
         </button>
       ))}

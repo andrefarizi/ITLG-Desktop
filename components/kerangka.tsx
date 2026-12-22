@@ -74,7 +74,7 @@ function Isi({ peran, children }: { peran: Peran; children: ReactNode }) {
         </nav>
         <div className="mt-auto p-4">
           <div className="rounded-xl border border-garis bg-lunak p-3.5 shadow-tombol">
-            <p className="flex items-center gap-2 text-xs font-bold text-tinta"><Ikon n="calendar" s={14} className="text-utama" />{d.courses[0]?.semester ?? "Semester berjalan"}</p>
+            <p className="flex items-center gap-2 whitespace-nowrap text-[11.5px] font-bold text-tinta"><Ikon n="calendar" s={14} className="text-utama" />{d.courses[0]?.semester ?? "Semester berjalan"}</p>
             <p className="mt-1 text-xs text-redup">Fasilkom-TI USU</p>
           </div>
         </div>
