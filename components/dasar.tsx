@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
 import { inisial } from "@/lib/hitung";
 import { alamat } from "@/lib/aksi/berkas";
+import { JudulTab } from "./judul-tab";
 
 export const cx = (...k: (string | false | null | undefined)[]) => k.filter(Boolean).join(" ");
 
@@ -119,6 +120,7 @@ export type Jejak = [string, string?][];
 export function Kepala({ jejak, judul, lencana, sub, aksi, kembali }: { jejak?: Jejak; judul: ReactNode; lencana?: ReactNode; sub?: ReactNode; aksi?: ReactNode; kembali?: string }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
+      {typeof judul === "string" && <JudulTab teks={judul} />}
       <div className="min-w-0">
         {jejak && (
           <nav aria-label="Lokasi halaman" className="mb-2 flex flex-wrap gap-x-2 text-[13px] text-redup">
