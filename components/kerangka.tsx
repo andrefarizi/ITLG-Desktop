@@ -28,7 +28,8 @@ export const Logo = ({ putih, besar }: { putih?: boolean; besar?: boolean }) => 
 const Tengah = ({ children }: { children: ReactNode }) => <div className="grid min-h-dvh place-items-center p-6 text-center">{children}</div>;
 
 /** Penjaga peran sekaligus kerangka sidebar dan header. Data tetap dijaga RLS di server. */
-export function Kerangka({ peran, children }: { peran: Peran; children: ReactNode }) {
+export function Kerangka({ children }: { children: ReactNode }) {
+  const peran = usePathname().split("/")[1] as Peran;
   const { saya, d, galat, muat } = useSesi();
   const router = useRouter();
   const { jalan, sibuk } = useAksi();
