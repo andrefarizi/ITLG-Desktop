@@ -111,17 +111,30 @@ export async function perbaruiTiket({ d }: K, t: Tiket, status: 0 | 1 | 2, catat
   const meja = d.meja.find((m) => m.lab_name === t.lab_name && m.desk_number === t.desk_number);
   if (meja && status === 2 && meja.status === "broken") await setMeja(meja, { ...kosong, status: "available" });
   if (meja && status < 2 && meja.status !== "broken") await setMeja(meja, { ...kosong, status: "broken" });
-  if (t.reporter_role !== "laboran") {
-    await notif({
-      role: t.reporter_role as "praktikan" | "aslab",
+  const akhiran = catatan ? ` • ${catatan}` : "";
+  const aslab = t.reporter_role === "aslab";
+  await notif(
+    {
+      role: aslab ? "aslab" : "praktikan",
       target_user: t.reporter_id ?? undefined,
       icon: status === 2 ? "circle_check" : "wrench_outline",
-      title: `Laporan ${t.ticket_code} ${status === 2 ? "Selesai" : STATUS_TIKET[status]}`,
-      body: `${t.lab_name} • ${t.title}${catatan ? ` • ${catatan}` : ""}`,
-      target_key: "laporKendala",
+      title: `Laporan ${t.ticket_code}: ${STATUS_TIKET[status]}`,
+      body: `${t.title} (${t.lab_name})${akhiran}`,
+      target_key: aslab ? "laporKendala" : "laporkanKerusakan",
       important: status === 2,
-    });
-  }
+    },
+    ...(!aslab && status === 2
+      ? [
+          {
+            role: "aslab" as const,
+            icon: "circle_check",
+            title: `Perbaikan Meja Selesai (${t.ticket_code})`,
+            body: `${t.title} (${t.lab_name}) siap digunakan kembali${akhiran}`,
+            target_key: "laporKendala",
+          },
+        ]
+      : []),
+  );
 }
 
 export async function simpanPerangkat({ d }: K, isi: { lab: string; nomor: number; pc: string; spec: string; siap: boolean }, ubah: boolean) {
