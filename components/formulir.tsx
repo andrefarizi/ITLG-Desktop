@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import type { Berkas } from "@/lib/jenis";
-import { periksaBerkas, unduh, unggah } from "@/lib/aksi/berkas";
+import { alamat, cari, ekstensi, periksaBerkas, unduh, unggah } from "@/lib/aksi/berkas";
 import { Ikon, KotakIkon, Tombol, cx } from "./dasar";
 import { useAksi } from "./umpan";
 
@@ -105,16 +105,26 @@ export function Sakelar({ nilai, ubah, judul, sub, ikon }: { nilai: boolean; uba
   );
 }
 
-export function BarisBerkas({ b, hapus }: { b: Berkas; hapus?: () => void }) {
+const BISA_DIBUKA = ["pdf", "png", "jpg", "jpeg", "mp4"];
+
+/** Satu berkas. Bila hanya namanya yang tersimpan, `folder` dipakai untuk mencarinya di server. */
+export function BarisBerkas({ b, folder, hapus }: { b: Berkas; folder?: string; hapus?: () => void }) {
   const { jalan, sibuk } = useAksi();
+  const ambil = () =>
+    jalan(async () => {
+      const path = b.path ?? (folder ? await cari(b.name, folder) : null);
+      if (!path) throw new Error(`${b.name} belum tersedia di server.`);
+      await unduh(path, b.name);
+    });
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-garis bg-white px-3.5 py-3 shadow-tombol">
+    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-garis bg-white px-3.5 py-3 shadow-tombol">
       <KotakIkon n="file" s={36} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-tinta">{b.name}</p>
+      <div className="min-w-0 flex-1 basis-32">
+        <p className="truncate text-sm font-semibold text-tinta" title={b.name}>{b.name}</p>
         {b.meta && <p className="truncate text-xs text-redup">{b.meta}</p>}
       </div>
-      {b.path && <Tombol kecil ikon="download" sibuk={sibuk} aria-label={`Unduh ${b.name}`} onClick={() => jalan(() => unduh(b.path!, b.name))}>Unduh</Tombol>}
+      {b.path && BISA_DIBUKA.includes(ekstensi(b.name)) && <a href={alamat(b.path)} target="_blank" rel="noreferrer" aria-label={`Lihat ${b.name}`} className="grid size-9 place-items-center rounded-lg border border-garis bg-white shadow-tombol hover:bg-lunak"><Ikon n="eye" s={16} /></a>}
+      {(b.path || folder) && <Tombol kecil ikon="download" sibuk={sibuk} aria-label={`Unduh ${b.name}`} onClick={ambil}>Unduh</Tombol>}
       {hapus && (
         <button type="button" aria-label={`Hapus ${b.name}`} onClick={hapus} className="grid size-9 place-items-center rounded-lg text-merah hover:bg-merah-muda">
           <Ikon n="delete_filled" s={17} />
