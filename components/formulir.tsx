@@ -28,7 +28,7 @@ export function Masukan({ ikon, akhir, className, ...r }: { ikon?: string; akhir
   return (
     <span className="relative block">
       {ikon && <Ikon n={ikon} s={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-redup" />}
-      <input className={cx(KOLOM, "h-[42px]", ikon && "pl-10", akhir && "pr-11", className)} {...r} />
+      <input className={cx(KOLOM, "h-[42px]", ikon ? "pl-10" : "", akhir ? "pr-11" : "", className)} {...r} />
       {akhir && <span className="absolute right-2 top-1/2 -translate-y-1/2">{akhir}</span>}
     </span>
   );
