@@ -244,3 +244,21 @@ export const spesifikasi = (spec: string) => {
   const [cpu, ram, disk] = spec.split(" • ");
   return [["Prosesor", cpu], ["Memori", ram], ["Penyimpanan", disk]].filter(([, v]) => v) as [string, string][];
 };
+
+/** Jendela sesi menurut jadwal (WIB), supaya sesi yang lupa ditutup asisten tidak terus tampil. */
+export function jendelaSesi(d: Data, s: Sesi) {
+  const mulai = +new Date(s.started_at);
+  const buka = wib(mulai);
+  const hari = (buka.getUTCDay() + 6) % 7;
+  const menitBuka = buka.getUTCHours() * 60 + buka.getUTCMinutes();
+  const m = (j: string) => Number(j.split(":")[0]) * 60 + Number(j.split(":")[1] ?? 0);
+  const cocok = d.jadwal
+    .filter((j) => j.course_id === s.course_id && j.day_index === hari && menitBuka >= m(j.start_time) - 60 && menitBuka < m(j.end_time))
+    .sort((a, b) => Math.abs(m(a.start_time) - menitBuka) - Math.abs(m(b.start_time) - menitBuka))[0];
+  const akhir = cocok ? mulai - (mulai % 60000) + (m(cocok.end_time) - menitBuka) * 60000 : mulai + 100 * 60000;
+  const kini = wib();
+  const hariIni = buka.toISOString().slice(0, 10) === kini.toISOString().slice(0, 10);
+  return { jadwal: cocok, akhir, buka: s.status === "active" && hariIni && Date.now() < akhir };
+}
+/** Sesi yang sedang berjalan hari ini, terbaru lebih dulu. */
+export const sesiBerjalan = (d: Data) => sesiAktif(d).filter((s) => jendelaSesi(d, s).buka);
