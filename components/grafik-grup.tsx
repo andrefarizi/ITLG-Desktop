@@ -7,7 +7,7 @@ const SERI = [["hadir", "Kehadiran (%)", "bg-utama"], ["nilai", "Rata-rata Nilai
 /** Grafik batang berpasangan, skala 0–100. */
 export function GrafikGrup({ isi }: { isi: Grup[] }) {
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-7">
       <ul className="flex flex-wrap gap-5 text-[13px]">{SERI.map(([k, t, w]) => <li key={k} className="flex items-center gap-2"><span className={cx("size-3 rounded-sm", w)} />{t}</li>)}</ul>
       <div className="grid grid-cols-[28px_1fr] gap-2">
         <div aria-hidden className="flex h-56 flex-col justify-between text-right text-xs leading-none text-redup">{[100, 75, 50, 25, 0].map((x) => <span key={x}>{x}</span>)}</div>
@@ -22,7 +22,7 @@ export function GrafikGrup({ isi }: { isi: Grup[] }) {
                   return (
                     <div key={k} className="flex h-full w-10 flex-col items-center justify-end" title={`${g.nama} • ${t}: ${teks}`}>
                       <span className="mb-1 text-xs font-semibold text-tinta"><span className="sr-only">{g.nama}, {t}: </span>{teks}</span>
-                      <span className={cx("w-full rounded-t", w)} style={{ height: `${(Math.min(100, v ?? 0) * 88) / 100}%` }} />
+                      <span className={cx("w-full shrink-0 rounded-t", w)} style={{ height: `${Math.min(100, v ?? 0)}%` }} />
                     </div>
                   );
                 })}
