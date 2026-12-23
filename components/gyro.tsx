@@ -17,7 +17,9 @@ export function LaciGyro({ tutup }: { tutup: () => void }) {
   const akhir = useRef<HTMLDivElement>(null);
   const jeda = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(jeda.current), []);
-  useEffect(() => akhir.current?.scrollIntoView({ block: "end" }), [isi, pikir]);
+  useEffect(() => {
+    akhir.current?.scrollIntoView({ block: "end" });
+  }, [isi, pikir]);
 
   const tanya = (q: string) => {
     if (!q.trim() || pikir) return;
