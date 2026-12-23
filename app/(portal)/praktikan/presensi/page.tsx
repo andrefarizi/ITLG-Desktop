@@ -10,12 +10,13 @@ import { KanvasTtd } from "@/components/ttd";
 import { Berhasil, useAksi } from "@/components/umpan";
 import { cekQr, kirimPresensi } from "@/lib/aksi/presensi";
 import { useData } from "@/lib/data";
-import { akhirPresensi, course, jarakMeter, jendelaSesi, presensiMilik, sesiBerjalan } from "@/lib/hitung";
+import { akhirPresensi, course, jarakMeter, jendelaSesi, presensiMilik, sesiAktif, sesiBerjalan } from "@/lib/hitung";
 import type { Sesi } from "@/lib/jenis";
 import { hariTanggal, jam, menitDetik } from "@/lib/waktu";
 
 type Posisi = { lat: number; lng: number; akurasi: number; jarak: number; pukul: string };
-type Cara = { method: "qr" } | { method: "location"; lat: number; lng: number; jarak: number };
+/** Cara verifikasi beserta sesi yang diverifikasi, supaya presensi tidak terkirim ke sesi lain yang juga terbuka. */
+type Cara = { sesi: Sesi } & ({ method: "qr" } | { method: "location"; lat: number; lng: number; jarak: number });
 const AKURASI_MAKS = 100;
 
 export default function IsiPresensi() {
@@ -36,7 +37,7 @@ export default function IsiPresensi() {
   }, []);
 
   const terbuka = sesiBerjalan(d);
-  const s = terbuka.find((x) => x.id === dipilih) ?? terbuka[0];
+  const s = sesiAktif(d).find((x) => x.id === dipilih) ?? terbuka[0];
   const c = s && course(d, s.course_id);
   const hadir = s && presensiMilik(d, s.course_id, s.meeting_number, saya.identifier)?.status === "hadir";
   const jejak: [string, string?][] = [["Absensi", "/praktikan/absensi"], ["Isi Presensi"]];
@@ -57,13 +58,16 @@ export default function IsiPresensi() {
     jalan(async () => {
       const blob = ttd ? await new Promise<Blob | null>((ok) => kanvas.current?.toBlob(ok, "image/png")) : null;
       if (ttd && !blob) throw new Error("Tanda tangan gagal diproses. Coba tanda tangan ulang.");
-      await kirimPresensi({ d, saya }, s, k, blob);
+      await kirimPresensi({ d, saya }, k.sesi, k, blob);
       setSelesai(`${hariTanggal()} pukul ${jam()} WIB`);
       await muat("presensi");
     });
   const terverifikasi = (k: Cara) => {
+    setDipilih(k.sesi.id);
+    // Sesi yang dipindai bisa berbeda dari yang tampil; bila sudah hadir, halaman cukup memberi tahu.
+    if (presensiMilik(d, k.sesi.course_id, k.sesi.meeting_number, saya.identifier)?.status === "hadir") return;
     setCara(k);
-    if (s.require_signature) setLayar("ttd");
+    if (k.sesi.require_signature) setLayar("ttd");
     else void kirim(k, false);
   };
   const metode = [
@@ -101,11 +105,11 @@ export default function IsiPresensi() {
                 petunjuk="Arahkan kamera ke QR Code di layar asisten"
                 terima={(isi) => {
                   try {
-                    const x = cekQr({ d, saya }, isi);
-                    setDipilih(x.id);
-                    terverifikasi({ method: "qr" });
+                    terverifikasi({ sesi: cekQr({ d, saya }, isi), method: "qr" });
                     return true;
                   } catch (e) {
+                    // Token di web ini bisa tertinggal dari QR yang baru berganti.
+                    void muat("sesi").catch(() => {});
                     toast((e as Error).message, true);
                     return false;
                   }
@@ -114,7 +118,7 @@ export default function IsiPresensi() {
               <p className="mt-4 text-[13px] text-redup">QR diperbarui tiap 5 menit dan hanya berlaku pada sesi yang sedang berjalan.</p>
             </Kartu>
           ) : layar === "tombol" ? (
-            <Lokasi s={s} sibuk={sibuk} lanjut={(p) => terverifikasi({ method: "location", lat: p.lat, lng: p.lng, jarak: p.jarak })} />
+            <Lokasi key={s.id} s={s} sibuk={sibuk} lanjut={(p) => terverifikasi({ sesi: s, method: "location", lat: p.lat, lng: p.lng, jarak: p.jarak })} />
           ) : (
             <Kartu judul="Tanda Tangan">
               <KanvasTtd kanvas={kanvas} isi={ada} ubah={setAda} />

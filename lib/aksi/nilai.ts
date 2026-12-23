@@ -1,4 +1,4 @@
-import { berisiko, course, ringkasBobot, tervalidasi, validasi } from "../hitung";
+import { berisiko, bobot, course, ringkasBobot, tervalidasi, validasi } from "../hitung";
 import type { Arahan, Bobot, Praktikum, Sanggah } from "../jenis";
 import { db } from "../supabase";
 import { kiniIso, kirim, notif, type K } from "./dasar";
@@ -142,7 +142,7 @@ export async function putuskanSanggah(k: K, s: Sanggah, setuju: boolean, skor: n
 /** Alasan nilai belum boleh divalidasi, atau null bila sudah boleh. */
 export function masalahValidasi({ d }: Pick<K, "d">, id: string): string | null {
   if (validasi(d, id).status === "revision_requested") return "Revisi masih berjalan. Tunggu asisten mengajukan ulang nilai sebelum validasi.";
-  const ada = d.tugas.some((t) => t.course_id === id && t.status === "graded") || d.hasil.some((h) => h.course_id === id && h.status === "graded") || d.kuis.some((q) => q.course_id === id);
+  const ada = d.tugas.some((t) => t.course_id === id && t.status === "graded") || d.hasil.some((h) => h.course_id === id && h.status === "graded") || (bobot(d, id).kuis_pct > 0 && d.kuis.some((q) => q.course_id === id));
   return ada ? null : "Belum ada nilai yang bisa divalidasi di praktikum ini.";
 }
 export const belumDinilai = ({ d }: Pick<K, "d">, id: string) =>

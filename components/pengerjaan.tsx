@@ -29,12 +29,18 @@ export function Pengerjaan({ kunci, nama, judul, sub, soal, menit, tutup, selesa
   const [kini, setKini] = useState(() => Date.now());
   const [i, setI] = useState(0);
   const [yakin, setYakin] = useState(false);
+  const [pamit, setPamit] = useState(false);
   const { mulai, jawaban, pelanggaran } = simpanan;
   const akhir = Math.min(mulai + menit * 60000, tutup ?? Infinity);
   const sisa = Math.max(0, Math.ceil((akhir - kini) / 1000));
   const habis = sisa === 0;
   const terkunci = habis || pelanggaran >= MAKS;
   const terjawab = Object.keys(jawaban).length;
+  /** Boleh meninggalkan halaman tanpa dicatat: sudah terkunci, terkirim, atau sudah dikonfirmasi. */
+  const bebas = useRef(false);
+  useEffect(() => {
+    bebas.current = terkunci;
+  }, [terkunci]);
 
   useEffect(() => localStorage.setItem(kunci, JSON.stringify(simpanan)), [kunci, simpanan]);
   useEffect(() => {
@@ -47,6 +53,7 @@ export function Pengerjaan({ kunci, nama, judul, sub, soal, menit, tutup, selesa
       jalan(async () => {
         await kumpul({ jawaban, detik: Math.round((Math.min(Date.now(), akhir) - mulai) / 1000), pelanggaran, otomatis: pelanggaran >= MAKS });
         localStorage.removeItem(kunci);
+        bebas.current = true;
         router.replace(selesai);
       }),
     [jalan, kumpul, jawaban, akhir, mulai, pelanggaran, kunci, router, selesai],
@@ -83,6 +90,37 @@ export function Pengerjaan({ kunci, nama, judul, sub, soal, menit, tutup, selesa
       window.removeEventListener("beforeunload", cegah);
     };
   }, [nama, toast]);
+
+  // Tombol Kembali peramban ditahan dengan satu entri riwayat tambahan, lalu ditanyakan dulu seperti di mobile.
+  const catatKeluar = useCallback(() => {
+    const lama = baca(kunci);
+    const baru = { ...lama, pelanggaran: Math.min(MAKS, lama.pelanggaran + 1) };
+    localStorage.setItem(kunci, JSON.stringify(baru));
+    setSimpanan(baru);
+  }, [kunci]);
+  const jalur = useRef("");
+  useEffect(() => {
+    jalur.current = window.location.pathname;
+    if (!window.history.state?.ujian) window.history.pushState({ ujian: true }, "");
+    // Peramban bisa melompati entri tambahan itu: sudah telanjur keluar tanpa ditanya, tetap dicatat.
+    return () => {
+      if (window.location.pathname !== jalur.current && !bebas.current) catatKeluar();
+    };
+  }, [catatKeluar]);
+  useEffect(() => {
+    const mundur = () => {
+      if (window.history.state?.ujian || window.location.pathname !== jalur.current) return;
+      // Tinggal dikirim: boleh keluar, jawaban tersimpan dan dikirim lagi saat halaman ini dibuka.
+      if (terkunci && !sibuk) return router.replace(selesai);
+      window.history.pushState({ ujian: true }, "");
+      if (sibuk) return;
+      setYakin(false);
+      setPamit(true);
+    };
+    window.addEventListener("popstate", mundur);
+    return () => window.removeEventListener("popstate", mundur);
+  }, [terkunci, sibuk, router, selesai]);
+  const terakhir = pelanggaran + 1 >= MAKS;
 
   const s = soal[i];
   return (
@@ -131,6 +169,23 @@ export function Pengerjaan({ kunci, nama, judul, sub, soal, menit, tutup, selesa
         </div>
       </main>
       {yakin && !terkunci && <Yakin judul={`Kumpulkan ${nama} Sekarang?`} isi={terjawab === soal.length ? `Anda telah menjawab semua ${soal.length} soal. Yakin ingin mengakhiri dan mengumpulkan ${nama}?` : `Masih ada ${soal.length - terjawab} soal yang belum dijawab. Setelah dikumpulkan, jawaban tidak bisa diubah.`} ya="Ya, Kumpulkan" batal="Periksa Kembali" sibuk={sibuk} tutup={() => setYakin(false)} lanjut={kirim} />}
+      {pamit && !terkunci && (
+        <Yakin
+          judul={`Keluar dari ${nama}?`}
+          isi={terakhir ? `Ini pelanggaran ke-${MAKS}. Jika keluar, ${nama} langsung dikumpulkan.` : `Keluar dicatat sebagai pelanggaran (${pelanggaran + 1}/${MAKS}). Pelanggaran ke-${MAKS}, ${nama} langsung dikumpulkan. Waktu tetap berjalan.`}
+          ya={terakhir ? "Selesaikan" : "Tetap Keluar"}
+          batal="Lanjutkan"
+          tutup={() => setPamit(false)}
+          lanjut={() => {
+            setPamit(false);
+            catatKeluar();
+            // Pada pelanggaran terakhir halaman tetap terbuka dan jawaban dikumpulkan otomatis.
+            if (terakhir) return;
+            bebas.current = true;
+            router.replace(selesai);
+          }}
+        />
+      )}
     </div>
   );
 }

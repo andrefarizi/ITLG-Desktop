@@ -39,7 +39,7 @@ export function FormProject({ c, u, h }: { c: Praktikum; u: Ujian; h?: HasilUjia
                 e.preventDefault();
                 void jalan(async () => {
                   if (isi.nama.trim().length < 3) throw new Error("Isi nama project.");
-                  if (!files.length) throw new Error("Unggah minimal satu berkas project.");
+                  if (!files.length && !(u.allow_project_links && tautan.some(([k]) => isi[k].trim()))) throw new Error(u.allow_project_links ? "Unggah minimal satu berkas atau isi tautan project." : "Unggah minimal satu berkas project.");
                   for (const [k, l] of tautan) if (isi[k].trim() && !/^https?:\/\/\S+\.\S+/.test(isi[k].trim())) throw new Error(`${l} harus diawali https://`);
                   await kumpulkanProject({ d, saya }, c, u, { nama: isi.nama.trim(), files, github: isi.github.trim(), figma: isi.figma.trim(), lain: isi.lain.trim(), catatan: isi.catatan.trim() });
                   await muat("hasil");
@@ -48,7 +48,7 @@ export function FormProject({ c, u, h }: { c: Praktikum; u: Ujian; h?: HasilUjia
               }}
             >
               <Medan label="Nama Project" wajib><Masukan value={isi.nama} onChange={ubah("nama")} placeholder={`Contoh: Aplikasi ${c.name} - ${saya.full_name}`} /></Medan>
-              <Medan label={`Unggah File Project (${files.length} / ${u.max_files})`} wajib grup><Unggah folder={`ujian/${c.id}/${u.exam_kind}`} izin={u.allowed_extensions} maks={Math.max(2, u.max_files)} maksMb={Math.min(20, u.max_file_size_mb)} isi={files} ubah={(f) => setFiles(f.slice(0, u.max_files))} /></Medan>
+              <Medan label={`Unggah File Project (${files.length} / ${u.max_files})`} wajib={!u.allow_project_links} bantu={u.allow_project_links && "Unggah minimal satu berkas atau isi salah satu tautan project."} grup><Unggah folder={`ujian/${c.id}/${u.exam_kind}`} izin={u.allowed_extensions} maks={Math.max(2, u.max_files)} maksMb={Math.min(20, u.max_file_size_mb)} isi={files} ubah={(f) => setFiles(f.slice(0, u.max_files))} /></Medan>
               {u.allow_project_links && tautan.map(([k, l, p]) => <Medan key={k} label={l} opsional><Masukan ikon="link_chain" type="url" value={isi[k]} onChange={ubah(k)} placeholder={p} /></Medan>)}
               <Medan label="Catatan Untuk Asisten Lab" opsional><AreaTeks value={isi.catatan} onChange={ubah("catatan")} placeholder="Tulis penjelasan singkat project atau catatan" /></Medan>
               <div className="flex justify-end gap-3"><Tombol href={`/praktikan/praktikum/${c.id}`}>Batal</Tombol><Tombol type="submit" jenis="utama" sibuk={sibuk}>{h ? "Simpan Perubahan" : `Kumpulkan Project ${nama}`}</Tombol></div>

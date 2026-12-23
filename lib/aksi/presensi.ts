@@ -97,10 +97,10 @@ export async function tutupSesi({ d }: K, s: Sesi) {
   });
 }
 
-/** Cocokkan isi QR dengan token sesi yang sedang dibuka. */
+/** Cocokkan isi QR dengan token sesi yang sedang dibuka, atau token tepat sebelum QR berganti. */
 export function cekQr({ d }: K, mentah: string): Sesi {
   const kode = mentah.trim();
-  const s = sesiAktif(d).find((x) => kode && x.qr_token === kode);
+  const s = sesiAktif(d).find((x) => kode && (x.qr_token === kode || d.qrLama[x.id] === kode));
   if (!s) {
     throw new Error(
       /^ITLG-[A-Z0-9_]+-P(ERTEMUAN)?\d+-GEN\d+-\d+$/.test(kode) ? "QR tidak berlaku lagi, arahkan ke QR terbaru di layar asisten." : "QR tidak valid untuk sesi presensi ITLG.",
@@ -183,9 +183,9 @@ export const kendala = (z: Izin) => /kendala/i.test(z.leave_type);
 
 export async function putuskanIzin({ d, saya }: K, z: Izin, setuju: boolean) {
   if (tervalidasi(d, z.course_id)) throw new Error("Nilai praktikum ini sudah divalidasi dosen.");
-  // Yang sudah tercatat hadir lewat QR/tombol tetap hadir, apa pun keputusan izinnya.
+  // Yang sudah tercatat hadir tetap hadir, apa pun keputusan izinnya.
   const lama = presensiMilik(d, z.course_id, z.meeting_number, z.user_identifier);
-  const tetap = lama?.status === "hadir" && lama.method !== "manual";
+  const tetap = lama?.status === "hadir";
   const status: StatusHadir = setuju ? (kendala(z) ? "hadir" : "izin") : "alpa";
   const oleh = saya.full_name;
   const catatan = tetap

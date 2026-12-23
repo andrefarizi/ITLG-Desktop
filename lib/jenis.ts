@@ -416,4 +416,6 @@ export type Data = {
   ujian: Ujian[];
   hasil: HasilUjian[];
   kunci: Kunci;
+  /** Token QR sebelum rotasi terakhir, per id sesi. */
+  qrLama: Record<string, string>;
 };

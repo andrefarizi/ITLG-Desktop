@@ -48,7 +48,7 @@ export default function Tugas() {
               <div className="grid gap-5">
                 <Info nada={dinilai ? "biru" : "kuning"} ikon={dinilai ? "circle_check" : "clock"}>{dinilai ? "Tugas ini sudah dinilai, jadi pengumpulannya tidak bisa diubah." : tervalidasi(d, c.id) ? "Nilai praktikum ini sudah divalidasi dosen." : "Batas pengumpulan sudah lewat."}</Info>
                 {dinilai && lama.feedback && <Medan label="Catatan asisten" grup><p className="whitespace-pre-line">{lama.feedback}</p></Medan>}
-                {files.length ? files.map((b, i) => <BarisBerkas key={i} b={b} folder={`tugas/${c.id}/m${n}`} />) : <Kosong ikon="file">Tidak ada berkas yang dikumpulkan.</Kosong>}
+                {files.length ? files.map((b, i) => <BarisBerkas key={i} b={b} folder={`tugas/${c.id}/m${n}`} />) : !repo && <Kosong ikon="file">Tidak ada berkas yang dikumpulkan.</Kosong>}
                 {repo && <a href={repo} target="_blank" rel="noreferrer" className="break-all font-semibold text-utama hover:underline">{repo}</a>}
               </div>
             ) : (
@@ -57,7 +57,7 @@ export default function Tugas() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   void jalan(async () => {
-                    if (!files.length) throw new Error("Unggah minimal satu berkas tugas.");
+                    if (!files.length && !repo.trim()) throw new Error("Unggah minimal satu berkas atau isi tautan repositori.");
                     if (repo.trim() && !/^https?:\/\/\S+\.\S+/.test(repo.trim())) throw new Error("Tautan repositori harus diawali https://");
                     await kumpulkanTugas({ d, saya }, c, n, { files, repo: repo.trim(), catatan: catatan.trim() });
                     await muat("tugas");
@@ -66,8 +66,8 @@ export default function Tugas() {
                   });
                 }}
               >
-                <Medan label="Berkas" wajib grup><Unggah folder={`tugas/${c.id}/m${n}`} izin={FORMAT} isi={files} ubah={setFiles} /></Medan>
-                <Medan label="Tautan Repositori" opsional><Masukan ikon="link_chain" type="url" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="https://github.com/..." /></Medan>
+                <Medan label="Berkas" bantu="Unggah minimal satu berkas atau isi tautan repositori." grup><Unggah folder={`tugas/${c.id}/m${n}`} izin={FORMAT} isi={files} ubah={setFiles} /></Medan>
+                <Medan label="Tautan Repositori"><Masukan ikon="link_chain" type="url" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="https://github.com/..." /></Medan>
                 <Medan label="Catatan Untuk Asisten Lab" opsional><AreaTeks value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Tulis catatan untuk asisten" /></Medan>
                 <div className="flex flex-wrap justify-end gap-3">
                   {lama ? <Tombol jenis="bahaya" onClick={() => setYakin(true)}>Batalkan Pengumpulan</Tombol> : <Tombol href={ke}>Batal</Tombol>}

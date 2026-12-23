@@ -1,10 +1,10 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { Data, Profil } from "./jenis";
+import type { Data, Profil, Sesi } from "./jenis";
 import { db, terkonfigurasi } from "./supabase";
 
-type Kunci = keyof Omit<Data, "kunci">;
+type Kunci = keyof Omit<Data, "kunci" | "qrLama">;
 
 /** Tabel yang dibaca web: sama dengan yang dibaca aplikasi mobile. */
 const TABEL: Record<Kunci, { tabel: string; urut?: string; turun?: boolean; batas?: number }> = {
@@ -67,6 +67,17 @@ async function ambilKunci(): Promise<Data["kunci"]> {
   return data ?? {};
 }
 
+/** Ingat token yang baru diganti, untuk yang memindai tepat saat QR berganti. Sesi yang dibuka ulang mulai dari kosong. */
+function ingatQr(lama: Data | null, baru: Sesi[]): Data["qrLama"] {
+  const isi: Data["qrLama"] = {};
+  for (const s of baru) {
+    const x = lama?.sesi.find((y) => y.id === s.id && y.started_at === s.started_at);
+    const token = x && x.qr_token !== s.qr_token ? x.qr_token : x && lama?.qrLama[s.id];
+    if (token) isi[s.id] = token;
+  }
+  return isi;
+}
+
 type Konteks = {
   /** undefined: sesi sedang diperiksa; null: belum masuk. */
   saya: Profil | null | undefined;
@@ -99,7 +110,7 @@ export function PenyediaData({ children }: { children: ReactNode }) {
     const isi = await Promise.all(daftar.map((x) => (x === "kunci" ? ambilKunci() : ambil(x, milik))));
     if (nimRef.current !== milik) return;
     const baru = Object.fromEntries(daftar.map((x, i) => [x, isi[i]])) as Partial<Data>;
-    setD((lama) => (lama || !k.length ? ({ ...lama, ...baru } as Data) : lama));
+    setD((lama) => (lama || !k.length ? ({ ...lama, ...baru, qrLama: baru.sesi ? ingatQr(lama, baru.sesi) : (lama?.qrLama ?? {}) } as Data) : lama));
   }, []);
 
   // Pulihkan sesi yang tersimpan di peramban.
