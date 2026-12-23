@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ITLG Web
 
-## Getting Started
+Portal praktikum ITLG (Fasilkom-TI USU) untuk praktikan, asisten lab, laboran, dan dosen. Web ini memakai **database Supabase yang sama dengan ITLG Mobile**, jadi data di web dan aplikasi selalu sama.
 
-First, run the development server:
+## Menjalankan
+
+Butuh Node.js 20.9 atau lebih baru.
 
 ```bash
+npm install
+cp .env.example .env.local   # lalu isi URL dan kunci publik Supabase
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000 dan masuk dengan akun yang sama seperti di aplikasi mobile.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run dev` | Server pengembangan |
+| `npm run build` | Build produksi |
+| `npm start` | Menjalankan hasil build |
+| `npm run lint` | Memeriksa kode |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Variabel lingkungan
 
-## Learn More
+| Nama | Isi |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL proyek Supabase, sama dengan ITLG Mobile |
+| `NEXT_PUBLIC_SUPABASE_KEY` | Kunci publik (publishable), sama dengan ITLG Mobile |
 
-To learn more about Next.js, take a look at the following resources:
+Jangan pernah memasukkan kunci `service_role` ke proyek ini. Hak akses data dijaga aturan RLS dan fungsi di `supabase/schema.sql` milik ITLG Mobile.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Struktur
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/(masuk)      halaman masuk dan lupa kata sandi
+app/(portal)     halaman tiap peran: praktikan, aslab, laboran, dosen
+components       komponen tampilan yang dipakai bersama
+lib/data.tsx     memuat data, sesi masuk, dan pembaruan realtime
+lib/hitung.ts    perhitungan nilai, kehadiran, dan jadwal (sama dengan mobile)
+lib/aksi         semua perubahan data ke Supabase
+```
 
-## Deploy on Vercel
+## Catatan
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Kamera (pindai QR) dan lokasi hanya aktif di `localhost` atau alamat HTTPS.
+- Akurasi lokasi laptop sering rendah. Bila ditolak, praktikan memakai pindai QR.
+- Nilai kuis dan ujian dihitung di server; kunci jawaban tidak dikirim ke praktikan yang belum mengerjakan.
