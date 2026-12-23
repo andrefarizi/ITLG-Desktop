@@ -1,7 +1,5 @@
 # ITLG Web
 
-Portal praktikum ITLG (Fasilkom-TI USU) untuk praktikan, asisten lab, laboran, dan dosen. Web ini memakai **database Supabase yang sama dengan ITLG Mobile**, jadi data di web dan aplikasi selalu sama.
-
 ## Menjalankan
 
 Butuh Node.js 20.9 atau lebih baru.
@@ -12,7 +10,7 @@ cp .env.example .env.local   # lalu isi URL dan kunci publik Supabase
 npm run dev
 ```
 
-Buka http://localhost:3000 dan masuk dengan akun yang sama seperti di aplikasi mobile.
+Buka http://localhost:3000 dan masuk dengan akun ITLG kamu.
 
 | Perintah | Fungsi |
 | --- | --- |
@@ -25,10 +23,10 @@ Buka http://localhost:3000 dan masuk dengan akun yang sama seperti di aplikasi m
 
 | Nama | Isi |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | URL proyek Supabase, sama dengan ITLG Mobile |
-| `NEXT_PUBLIC_SUPABASE_KEY` | Kunci publik (publishable), sama dengan ITLG Mobile |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL proyek Supabase |
+| `NEXT_PUBLIC_SUPABASE_KEY` | Kunci publik (publishable) Supabase |
 
-Jangan pernah memasukkan kunci `service_role` ke proyek ini. Hak akses data dijaga aturan RLS dan fungsi di `supabase/schema.sql` milik ITLG Mobile.
+Jangan pernah memasukkan kunci `service_role` ke proyek ini. Hak akses data dijaga aturan RLS dan fungsi di database.
 
 ## Struktur
 
@@ -37,7 +35,7 @@ app/(masuk)      halaman masuk dan lupa kata sandi
 app/(portal)     halaman tiap peran: praktikan, aslab, laboran, dosen
 components       komponen tampilan yang dipakai bersama
 lib/data.tsx     memuat data, sesi masuk, dan pembaruan realtime
-lib/hitung.ts    perhitungan nilai, kehadiran, dan jadwal (sama dengan mobile)
+lib/hitung.ts    perhitungan nilai, kehadiran, dan jadwal
 lib/aksi         semua perubahan data ke Supabase
 ```
 
