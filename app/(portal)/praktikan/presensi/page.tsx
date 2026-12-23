@@ -157,7 +157,9 @@ function Lokasi({ s, sibuk, lanjut }: { s: Sesi; sibuk: boolean; lanjut: (p: Pos
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
   }, [s.lat, s.lng]);
-  useEffect(() => baca(), [baca]);
+  useEffect(() => {
+    baca();
+  }, [baca]);
   const kabur = p !== null && p.akurasi > AKURASI_MAKS;
   const dalam = p !== null && !kabur && p.jarak <= s.radius_m;
   return (
