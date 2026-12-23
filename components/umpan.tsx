@@ -89,7 +89,7 @@ export function Dialog({ judul, sub, tutup, children, kaki, lebar = 480 }: { jud
     <Lapis tutup={tutup} label={judul} lebar={lebar}>
       <div className="flex max-h-[88dvh] flex-col">
         <Atas judul={judul} sub={sub} tutup={tutup} />
-        <div className="grid gap-4 overflow-y-auto px-6 pb-6">{children}</div>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto px-6 pb-6">{children}</div>
         {kaki && <footer className="flex flex-wrap justify-end gap-3 border-t border-garis px-6 py-4">{kaki}</footer>}
       </div>
     </Lapis>
@@ -101,7 +101,7 @@ export function Laci({ judul, sub, tutup, children, kaki, lebar }: { judul: stri
     <Lapis tutup={tutup} label={judul} laci lebar={lebar}>
       <div className="flex h-full flex-col">
         <Atas judul={judul} sub={sub} tutup={tutup} />
-        <div className="grid flex-1 content-start gap-4 overflow-y-auto px-6 pb-6">{children}</div>
+        <div className="grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-4 overflow-y-auto px-6 pb-6">{children}</div>
         {kaki && <footer className="flex flex-wrap justify-end gap-3 border-t border-garis px-6 py-4">{kaki}</footer>}
       </div>
     </Lapis>
