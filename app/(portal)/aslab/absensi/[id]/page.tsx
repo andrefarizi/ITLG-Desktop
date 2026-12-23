@@ -6,14 +6,16 @@ import { Tab } from "@/components/formulir";
 import { hadirKelas, judulModul, pertemuanDari, pesertaDari, presensiPertemuan, sesiUntuk, tanggalPertemuan, tervalidasi } from "@/lib/hitung";
 import { usePraktikum } from "@/lib/param";
 import { bacaTenggat } from "@/lib/waktu";
+import { useKini } from "@/lib/kini";
 
 export default function AbsensiPraktikum() {
+  const kini = useKini();
   const { d, c } = usePraktikum();
   const [tab, setTab] = useState<"semua" | "selesai" | "belum">("semua");
   const ms = pertemuanDari(d, c.id).map((m) => {
     const p = presensiPertemuan(d, c.id, m.meeting_number);
     const mulai = bacaTenggat(`00:00 WIB, ${tanggalPertemuan(m).split(", ").pop()}`);
-    return { m, p, sesi: sesiUntuk(d, c.id, m.meeting_number), tiba: !mulai || +mulai <= Date.now() };
+    return { m, p, sesi: sesiUntuk(d, c.id, m.meeting_number), tiba: !mulai || +mulai <= kini };
   });
   const isi = ms.filter((x) => tab === "semua" || x.p.length > 0 === (tab === "selesai"));
   const hadir = hadirKelas(d, c.id);

@@ -9,10 +9,12 @@ import { batalkanTugas, kumpulkanTugas } from "@/lib/aksi/praktikum";
 import { judulTugas, tenggatTugas, tervalidasi, tugasMilik } from "@/lib/hitung";
 import { usePertemuan } from "@/lib/param";
 import { bacaTenggat, durasi } from "@/lib/waktu";
+import { useKini } from "@/lib/kini";
 
 const FORMAT = ["pdf", "docx", "pptx", "zip", "png", "jpg"];
 
 export default function Tugas() {
+  const kini = useKini();
   const { d, saya, muat, c, m } = usePertemuan();
   const router = useRouter();
   const { jalan, sibuk, toast } = useAksi();
@@ -23,7 +25,7 @@ export default function Tugas() {
   const [catatan, setCatatan] = useState(lama?.note ?? "");
   const [yakin, setYakin] = useState(false);
   const batas = bacaTenggat(tenggatTugas(c, m));
-  const sisa = batas ? +batas - Date.now() : null;
+  const sisa = batas ? +batas - kini : null;
   const dinilai = lama?.status === "graded";
   const kunci = dinilai || (sisa !== null && sisa <= 0) || tervalidasi(d, c.id);
   const ke = `/praktikan/praktikum/${c.id}/${n}`;

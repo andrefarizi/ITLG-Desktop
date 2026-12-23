@@ -9,9 +9,11 @@ import { durasi, tanggalJam } from "@/lib/waktu";
 import { Dua, Info, Kartu, Kosong, Rincian, Tombol } from "./dasar";
 import { AreaTeks, BarisBerkas, Masukan, Medan, Unggah } from "./formulir";
 import { useAksi } from "./umpan";
+import { useKini } from "@/lib/kini";
 
 /** Pengumpulan UTS/UAS bertipe project. */
 export function FormProject({ c, u, h }: { c: Praktikum; u: Ujian; h?: HasilUjian }) {
+  const kini = useKini();
   const { d, saya, muat } = useData();
   const { jalan, sibuk, toast } = useAksi();
   const [isi, setIsi] = useState({ nama: h?.project_name ?? "", github: h?.github_url ?? "", figma: h?.figma_url ?? "", lain: h?.project_url ?? "", catatan: h?.note ?? "" });
@@ -58,7 +60,7 @@ export function FormProject({ c, u, h }: { c: Praktikum; u: Ujian; h?: HasilUjia
         <Kartu judul="Ketentuan">
           {u.description && <p className="mb-4 whitespace-pre-line text-[13px]">{u.description}</p>}
           <Rincian isi={[["Maks File", `${u.max_files} Berkas`], ["Maks Ukuran", `${Math.min(20, u.max_file_size_mb)} MB`], ["Format", u.allowed_extensions.map((x) => x.toUpperCase()).join(", ")], ["Dibuka", tanggalJam(u.open_at)], ["Ditutup", tanggalJam(u.close_at)]]} />
-          {s === "buka" && <div className="mt-4"><Info ikon="clock">Sisa waktu {durasi(+new Date(u.close_at) - Date.now())}.</Info></div>}
+          {s === "buka" && <div className="mt-4"><Info ikon="clock">Sisa waktu {durasi(+new Date(u.close_at) - kini)}.</Info></div>}
         </Kartu>
       }
     />

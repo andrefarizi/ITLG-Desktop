@@ -6,8 +6,10 @@ import { Tab } from "@/components/formulir";
 import { bobot, desimal, judulModul, judulTugas, nilaiPraktikan, pertemuanDari, rerata, ringkasBobot, tanggalPertemuan, tenggatTugas, tervalidasi, tugasMilik } from "@/lib/hitung";
 import { usePraktikum } from "@/lib/param";
 import { bacaTenggat } from "@/lib/waktu";
+import { useKini } from "@/lib/kini";
 
 export default function DetailNilai() {
+  const kini = useKini();
   const { d, saya, c } = usePraktikum();
   const [tab, setTab] = useState<"semua" | "dinilai" | "menunggu">("semua");
   const sah = tervalidasi(d, c.id);
@@ -17,7 +19,7 @@ export default function DetailNilai() {
     .map((m) => {
       const t = tugasMilik(d, c.id, m.meeting_number, saya.identifier);
       const batas = bacaTenggat(tenggatTugas(c, m));
-      return { m, t, dinilai: t?.status === "graded", lewat: !t && batas !== null && +batas < Date.now(), ajuan: d.sanggah.find((s) => s.course_id === c.id && s.modul === m.meeting_number && s.user_identifier === saya.identifier) };
+      return { m, t, dinilai: t?.status === "graded", lewat: !t && batas !== null && +batas < kini, ajuan: d.sanggah.find((s) => s.course_id === c.id && s.modul === m.meeting_number && s.user_identifier === saya.identifier) };
     });
   const skor = baris.filter((b) => b.dinilai && b.t!.score !== null).map((b) => b.t!.score as number);
   const n = nilaiPraktikan(d, c.id, saya.identifier);

@@ -10,8 +10,10 @@ import { useData } from "@/lib/data";
 import type { Notifikasi } from "@/lib/jenis";
 import { belumDibaca, notifSaya, tujuanNotif } from "@/lib/rute";
 import { isoTanggal, lalu } from "@/lib/waktu";
+import { useKini } from "@/lib/kini";
 
 export default function HalamanNotifikasi() {
+  const kini = useKini();
   const { d, saya, muat } = useData();
   const { jalan, sibuk, toast } = useAksi();
   const [tab, setTab] = useState<"semua" | "belum" | "penting">("semua");
@@ -20,7 +22,7 @@ export default function HalamanNotifikasi() {
   const kelompok = new Map<string, Notifikasi[]>();
   for (const n of isi) {
     const hari = isoTanggal(n.created_at);
-    const k = hari === isoTanggal() ? "Hari Ini" : hari === isoTanggal(Date.now() - 86400000) ? "Kemarin" : "Sebelumnya";
+    const k = hari === isoTanggal() ? "Hari Ini" : hari === isoTanggal(kini - 86400000) ? "Kemarin" : "Sebelumnya";
     kelompok.set(k, [...(kelompok.get(k) ?? []), n]);
   }
   const baca = (id: string[]) => jalan(async () => { await bacaNotif({ d, saya }, id); await muat("dibaca"); });

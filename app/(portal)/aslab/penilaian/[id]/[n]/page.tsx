@@ -7,8 +7,10 @@ import { terkunci } from "@/lib/aksi/praktikum";
 import { desimal, judulTugas, pesertaDari, rerata, tenggatTugas, terkumpul } from "@/lib/hitung";
 import { usePertemuan } from "@/lib/param";
 import { bacaTenggat, tanggalJam } from "@/lib/waktu";
+import { useKini } from "@/lib/kini";
 
 export default function EvaluasiTugas() {
+  const kini = useKini();
   const { d, saya, c, m } = usePertemuan();
   const [tab, setTab] = useState<"semua" | "submitted" | "graded" | "belum">("semua");
   const [q, setQ] = useState("");
@@ -45,7 +47,7 @@ export default function EvaluasiTugas() {
               <Orang key="o" nama={x} sub={nim} />,
               t ? tanggalJam(t.updated_at) : "–",
               t ? [t.files_json.length ? `${t.files_json.length} berkas` : "", t.repo_url ? "tautan repositori" : ""].filter(Boolean).join(" • ") || "–" : "–",
-              t ? <Lencana key="s" nada={t.status === "graded" ? "hijau" : "kuning"}>{t.status === "graded" ? "Sudah Dinilai" : "Menunggu"}</Lencana> : <Lencana key="s" nada={batas && +batas < Date.now() ? "merah" : "abu"}>{batas && +batas < Date.now() ? "Tidak Mengumpulkan" : "Belum"}</Lencana>,
+              t ? <Lencana key="s" nada={t.status === "graded" ? "hijau" : "kuning"}>{t.status === "graded" ? "Sudah Dinilai" : "Menunggu"}</Lencana> : <Lencana key="s" nada={batas && +batas < kini ? "merah" : "abu"}>{batas && +batas < kini ? "Tidak Mengumpulkan" : "Belum"}</Lencana>,
               <b key="n" className="text-tinta">{t?.status === "graded" ? t.score : "–"}</b>,
               t ? <Aksi key="a"><Tombol kecil jenis={t.status === "submitted" ? "utama" : "biasa"} href={`${ke}/${nim}`}>{t.status === "submitted" ? "Beri Nilai" : "Lihat / Ubah"}</Tombol></Aksi> : null,
             ],

@@ -8,8 +8,10 @@ import { Tab } from "@/components/formulir";
 import { useData } from "@/lib/data";
 import { course, desimal, jendelaSesi, judulKuis, judulModul, judulTugas, kuisMilik, namaDepan, pertemuan, pertemuanDari, presensiMilik, rekapHadir, rerata, sesiBerjalan, sesiKom, soalUntuk, tenggatTugas, tugasMilik } from "@/lib/hitung";
 import { bacaTenggat, HARI, indeksHari, jam, lalu, tanggal } from "@/lib/waktu";
+import { useKini } from "@/lib/kini";
 
 export default function Beranda() {
+  const kini = useKini();
   const { d, saya } = useData();
   const nim = saya.identifier;
   const hariIni = indeksHari();
@@ -22,21 +24,20 @@ export default function Beranda() {
   const persen = rerata(d.courses.map((x) => rekapHadir(d, x.id, nim).persen).filter((x) => x !== null));
   const tugasku = d.tugas.filter((t) => t.user_identifier === nim);
   const skor = tugasku.filter((t) => t.status === "graded" && t.score !== null).map((t) => t.score as number);
-  const kini = new Date();
   const antre = d.courses
     .flatMap((x) =>
       pertemuanDari(d, x.id).flatMap((p) => {
         const batas = bacaTenggat(tenggatTugas(x, p));
         const ke = `/praktikan/praktikum/${x.id}/${p.meeting_number}`;
         const isi: { id: string; ikon: string; judul: string; sub: string; ke: string; tugas: boolean; urut: number }[] = [];
-        if (judulTugas(x, p) && batas && batas > kini && !tugasMilik(d, x.id, p.meeting_number, nim)) isi.push({ id: `t${p.id}`, ikon: "clipboard", judul: judulTugas(x, p), sub: `${x.name} • ${tenggatTugas(x, p)}`, ke: `${ke}/tugas`, tugas: true, urut: +batas });
+        if (judulTugas(x, p) && batas && +batas > kini && !tugasMilik(d, x.id, p.meeting_number, nim)) isi.push({ id: `t${p.id}`, ikon: "clipboard", judul: judulTugas(x, p), sub: `${x.name} • ${tenggatTugas(x, p)}`, ke: `${ke}/tugas`, tugas: true, urut: +batas });
         if (judulKuis(x, p) && !kuisMilik(d, x.id, p.meeting_number, nim) && soalUntuk(d, x.id, p.meeting_number).length) isi.push({ id: `k${p.id}`, ikon: "question", judul: judulKuis(x, p), sub: `${x.name} • ${soalUntuk(d, x.id, p.meeting_number).length} soal • ${p.kuis_durasi} menit`, ke: `${ke}/kuis`, tugas: false, urut: Number.MAX_SAFE_INTEGER - p.meeting_number });
         return isi;
       }),
     )
     .sort((a, b) => a.urut - b.urut)
     .slice(0, 5);
-  const tglHari = (i: number) => new Date(Date.now() + (i - hariIni) * 86400000);
+  const tglHari = (i: number) => new Date(kini + (i - hariIni) * 86400000);
   const jadwal = d.jadwal.filter((j) => j.day_index === hari).sort((a, b) => a.start_time.localeCompare(b.start_time));
 
   return (

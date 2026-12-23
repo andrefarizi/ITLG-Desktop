@@ -9,8 +9,10 @@ import { checkIn, jawabTukar, kodeHabis } from "@/lib/aksi/jadwal";
 import { useData } from "@/lib/data";
 import { anggotaShift, samaNama, shiftKini } from "@/lib/hitung";
 import { HARI, indeksHari, tanggal } from "@/lib/waktu";
+import { useKini } from "@/lib/kini";
 
 export default function JadwalMengajar() {
+  const saat = useKini();
   const { d, saya, muat } = useData();
   const { jalan, sibuk, toast } = useAksi();
   const hariIni = indeksHari();
@@ -23,7 +25,7 @@ export default function JadwalMengajar() {
   const masuk = tugas.find((s) => s.attendance_status !== "belum");
   const ajuan = d.tukar.filter((t) => t.status === "pending" && samaNama(t.target_name, saya.full_name));
   const isi = shift.filter((s) => s.day_index === hari).sort((a, b) => a.time_range.localeCompare(b.time_range));
-  const tgl = (i: number) => tanggal(Date.now() + (i - hariIni) * 86400000);
+  const tgl = (i: number) => tanggal(saat + (i - hariIni) * 86400000);
   const kirim = (x: string) =>
     jalan(async () => {
       await checkIn({ d, saya }, x, kini);

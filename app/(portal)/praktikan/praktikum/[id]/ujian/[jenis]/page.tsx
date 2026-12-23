@@ -9,8 +9,10 @@ import { NAMA_UJIAN } from "@/lib/aksi/ujian";
 import { hasilMilik, kunciUjian, statusUjian, tervalidasi } from "@/lib/hitung";
 import { usePraktikum } from "@/lib/param";
 import { durasi, menitDetik, tanggalJam } from "@/lib/waktu";
+import { useKini } from "@/lib/kini";
 
 export default function UjianPraktikan() {
+  const kini = useKini();
   const { d, saya, c } = usePraktikum();
   const { jenis } = useParams<{ jenis: string }>();
   const [bahas, setBahas] = useState(false);
@@ -61,7 +63,7 @@ export default function UjianPraktikan() {
         }
         kanan={
           <Kartu judul="Siap Mengerjakan?">
-            <p className="mb-4 text-[13px] text-redup">{s === "buka" ? `Ditutup dalam ${durasi(+new Date(u.close_at) - Date.now())}.` : s === "belum" ? `Dibuka dalam ${durasi(+new Date(u.open_at) - Date.now())}.` : `${nama} sudah ditutup dan kamu tidak mengerjakannya.`}</p>
+            <p className="mb-4 text-[13px] text-redup">{s === "buka" ? `Ditutup dalam ${durasi(+new Date(u.close_at) - kini)}.` : s === "belum" ? `Dibuka dalam ${durasi(+new Date(u.open_at) - kini)}.` : `${nama} sudah ditutup dan kamu tidak mengerjakannya.`}</p>
             <Tombol penuh jenis="utama" disabled={s !== "buka" || !u.questions_json.length || tervalidasi(d, c.id)} href={`${ke}/ujian/${u.exam_kind}/kerjakan`}>Mulai Kerjakan {nama}</Tombol>
           </Kartu>
         }
