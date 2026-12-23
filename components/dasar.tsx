@@ -169,7 +169,7 @@ export const Orang = ({ nama, sub, foto }: { nama: string; sub?: ReactNode; foto
   </div>
 );
 export const Sel = ({ atas, bawah }: { atas: ReactNode; bawah?: ReactNode }) => (
-  <div>
+  <div className="min-w-36">
     <p className="font-semibold text-tinta">{atas}</p>
     {bawah && <p className="text-xs text-redup">{bawah}</p>}
   </div>
